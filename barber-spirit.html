@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Barber Spirit — Alfortville</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #C9A96E;
+      --gold-light: #E2C99A;
+      --gold-dim: rgba(201,169,110,0.15);
+      --black: #0A0A0A;
+      --black-2: #111111;
+      --black-3: #1C1C1C;
+      --black-4: #242424;
+      --ivory: #F5F0E8;
+      --ivory-dim: rgba(245,240,232,0.55);
+      --line: rgba(201,169,110,0.25);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--ivory);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ─── CUSTOM CURSOR ─── */
+    #cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: transform 0.08s ease, width 0.25s ease, height 0.25s ease, background 0.25s ease;
+      mix-blend-mode: normal;
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: transform 0.18s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+      opacity: 0.5;
+    }
+    body:hover #cursor { opacity: 1; }
+
+    /* ─── GRAIN OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9990;
+      opacity: 0.35;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 60px;
+      background: linear-gradient(to bottom, rgba(10,10,10,0.95), transparent);
+      transition: background 0.4s;
+    }
+    nav.scrolled { background: rgba(10,10,10,0.97); }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.35em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .nav-links {
+      display: flex;
+      gap: 40px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ivory-dim);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-cta {
+      font-size: 0.6rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 10px 24px;
+      text-decoration: none;
+      transition: background 0.3s, color 0.3s;
+    }
+    .nav-cta:hover { background: var(--gold); color: var(--black); }
+
+    /* ─── HERO ─── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 0 20px;
+      text-align: center;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 40%, rgba(201,169,110,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 20% 80%, rgba(201,169,110,0.04) 0%, transparent 50%),
+        var(--black);
+    }
+    .badge {
+      position: absolute;
+      top: 120px; right: 60px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      padding: 8px 18px;
+      font-size: 0.6rem;
+      letter-spacing: 0.18em;
+      color: var(--gold);
+      background: rgba(201,169,110,0.06);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      animation: fadeSlideDown 0.8s ease 1.4s forwards;
+    }
+    .badge-star { color: var(--gold); font-size: 0.8rem; }
+    .hero-eyebrow {
+      font-size: 0.58rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeSlideUp 0.9s ease 0.3s forwards;
+    }
+    .hero-line {
+      display: inline-block;
+      width: 40px; height: 1px;
+      background: var(--gold);
+      vertical-align: middle;
+      margin: 0 16px;
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(4.5rem, 12vw, 10rem);
+      font-weight: 300;
+      font-style: italic;
+      line-height: 0.9;
+      letter-spacing: -0.01em;
+      color: var(--ivory);
+      position: relative;
+      opacity: 0;
+      animation: fadeSlideUp 1s ease 0.55s forwards;
+    }
+    .hero-title span { color: var(--gold); font-style: normal; font-weight: 600; }
+    .hero-subtitle {
+      margin-top: 32px;
+      font-size: 0.58rem;
+      letter-spacing: 0.42em;
+      text-transform: uppercase;
+      color: var(--ivory-dim);
+      opacity: 0;
+      animation: fadeSlideUp 0.9s ease 0.8s forwards;
+    }
+    .hero-divider {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      margin: 36px auto;
+      opacity: 0;
+      animation: fadeIn 0.8s ease 1s forwards;
+    }
+    .hero-cta {
+      display: inline-block;
+      font-size: 0.62rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--black);
+      background: var(--gold);
+      padding: 18px 52px;
+      text-decoration: none;
+      transition: background 0.35s, color 0.35s, transform 0.25s;
+      opacity: 0;
+      animation: fadeSlideUp 0.9s ease 1.15s forwards;
+    }
+    .hero-cta:hover {
+      background: transparent;
+      color: var(--gold);
+      outline: 1px solid var(--gold);
+      transform: translateY(-2px);
+    }
+    .scroll-hint {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      animation: fadeIn 1s ease 2s forwards;
+    }
+    .scroll-hint span {
+      font-size: 0.5rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--ivory-dim);
+    }
+    .scroll-line {
+      width: 1px;
+      height: 50px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s ease infinite;
+    }
+
+    /* ─── SECTION BASE ─── */
+    section { position: relative; }
+    .section-inner { max-width: 1200px; margin: 0 auto; padding: 0 60px; }
+    .gold-line { width: 60px; height: 1px; background: var(--gold); display: block; }
+    .section-label {
+      font-size: 0.52rem;
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1.15;
+      color: var(--ivory);
+    }
+
+    /* ─── EXPERIENCE ─── */
+    #experience {
+      padding: 140px 0;
+      background: var(--black);
+    }
+    .exp-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .exp-text { position: relative; padding-left: 32px; }
+    .exp-text::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+    }
+    .exp-text p {
+      margin-top: 28px;
+      font-size: 0.88rem;
+      line-height: 2;
+      color: var(--ivory-dim);
+      font-weight: 300;
+    }
+    .exp-text p + p { margin-top: 18px; }
+    .exp-visual {
+      position: relative;
+      height: 460px;
+    }
+    .exp-visual-inner {
+      position: absolute;
+      inset: 0;
+      background: var(--black-3);
+      overflow: hidden;
+    }
+    .exp-visual-inner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, rgba(201,169,110,0.12) 0%, transparent 50%),
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 60px,
+          rgba(201,169,110,0.04) 60px,
+          rgba(201,169,110,0.04) 61px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          transparent,
+          transparent 60px,
+          rgba(201,169,110,0.04) 60px,
+          rgba(201,169,110,0.04) 61px
+        );
+    }
+    .exp-visual-text {
+      position: absolute;
+      bottom: 32px; left: 32px;
+    }
+    .exp-visual-text .big-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 7rem;
+      font-weight: 300;
+      color: rgba(201,169,110,0.12);
+      line-height: 1;
+    }
+    .exp-visual-text .small-label {
+      font-size: 0.55rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .exp-frame {
+      position: absolute;
+      top: -16px; right: -16px;
+      width: 60%; height: 60%;
+      border: 1px solid var(--line);
+      pointer-events: none;
+    }
+    .exp-stats {
+      display: flex;
+      gap: 40px;
+      margin-top: 48px;
+      padding-top: 40px;
+      border-top: 1px solid var(--line);
+    }
+    .stat { flex: 1; }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.8rem;
+      font-weight: 300;
+      color: var(--gold);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.55rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ivory-dim);
+      margin-top: 6px;
+    }
+
+    /* ─── SERVICES ─── */
+    #services {
+      padding: 140px 0;
+      background: var(--black-2);
+    }
+    .services-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 70px;
+    }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .service-card {
+      background: var(--black-3);
+      padding: 48px 40px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.4s;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 1px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .service-card:hover { background: var(--black-4); }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-icon {
+      font-size: 1.6rem;
+      margin-bottom: 24px;
+      color: var(--gold);
+      opacity: 0.7;
+    }
+    .service-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      font-weight: 400;
+      color: var(--ivory);
+      margin-bottom: 10px;
+    }
+    .service-desc {
+      font-size: 0.72rem;
+      line-height: 1.75;
+      color: var(--ivory-dim);
+      margin-bottom: 28px;
+    }
+    .service-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      color: var(--gold);
+      font-weight: 300;
+    }
+    .service-price span {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.65rem;
+      color: var(--ivory-dim);
+      letter-spacing: 0.1em;
+    }
+
+    /* ─── TESTIMONIALS ─── */
+    #testimonials {
+      padding: 140px 0;
+      background: var(--black);
+      overflow: hidden;
+    }
+    .testimonials-header { text-align: center; margin-bottom: 80px; }
+    .testimonials-header .section-label { display: block; margin-bottom: 14px; }
+    .quote-bg {
+      position: absolute;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 30vw;
+      color: rgba(201,169,110,0.025);
+      line-height: 1;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      user-select: none;
+      font-style: italic;
+    }
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      position: relative;
+      z-index: 1;
+    }
+    .testimonial-card {
+      background: var(--black-2);
+      padding: 52px 44px;
+      position: relative;
+    }
+    .testimonial-card::before {
+      content: '"';
+      position: absolute;
+      top: 28px; left: 36px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 5rem;
+      color: var(--gold);
+      opacity: 0.18;
+      line-height: 1;
+    }
+    .stars {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 28px;
+    }
+    .star { color: var(--gold); font-size: 0.7rem; }
+    .testimonial-text {
+      font-size: 0.83rem;
+      line-height: 1.85;
+      color: var(--ivory-dim);
+      font-style: italic;
+      margin-bottom: 32px;
+    }
+    .testimonial-footer {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+    }
+    .testimonial-avatar {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: var(--gold-dim);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      color: var(--gold);
+    }
+    .testimonial-name {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      color: var(--ivory);
+      font-weight: 400;
+      text-transform: uppercase;
+    }
+    .testimonial-date {
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      color: var(--ivory-dim);
+      margin-top: 2px;
+    }
+    .google-badge {
+      margin-left: auto;
+      font-size: 0.55rem;
+      letter-spacing: 0.18em;
+      color: var(--gold);
+      opacity: 0.5;
+      text-transform: uppercase;
+    }
+
+    /* ─── CTA SECTION ─── */
+    #cta {
+      padding: 160px 0;
+      background: var(--black-2);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    #cta::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 50%, rgba(201,169,110,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-label { display: block; margin-bottom: 20px; }
+    .cta-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.6rem, 6vw, 5rem);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--ivory);
+      line-height: 1.2;
+      margin-bottom: 48px;
+    }
+    .cta-title em {
+      color: var(--gold);
+      font-style: italic;
+    }
+    .cta-buttons {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      align-items: center;
+    }
+    .btn-primary {
+      display: inline-block;
+      font-size: 0.62rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--black);
+      background: var(--gold);
+      padding: 20px 56px;
+      text-decoration: none;
+      transition: all 0.35s;
+    }
+    .btn-primary:hover {
+      background: transparent;
+      color: var(--gold);
+      outline: 1px solid var(--gold);
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ivory-dim);
+      text-decoration: none;
+      transition: color 0.3s;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 4px;
+    }
+    .btn-secondary:hover { color: var(--gold); border-color: var(--gold); }
+    .cta-info {
+      margin-top: 64px;
+      display: flex;
+      justify-content: center;
+      gap: 60px;
+    }
+    .cta-info-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .cta-info-label {
+      font-size: 0.5rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--ivory-dim);
+    }
+    .cta-info-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      color: var(--ivory);
+      font-weight: 300;
+    }
+    .cta-divider {
+      width: 1px;
+      height: 50px;
+      background: var(--line);
+      align-self: center;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      padding: 48px 60px;
+      background: #050505;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--line);
+    }
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.4em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .footer-copy {
+      font-size: 0.52rem;
+      letter-spacing: 0.18em;
+      color: var(--ivory-dim);
+      text-transform: uppercase;
+    }
+    .footer-address {
+      font-size: 0.58rem;
+      letter-spacing: 0.14em;
+      color: var(--ivory-dim);
+      text-align: right;
+      line-height: 1.7;
+    }
+
+    /* ─── REVEAL ANIMATIONS ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.85s ease, transform 0.85s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.22s; }
+    .reveal-delay-3 { transition-delay: 0.34s; }
+    .reveal-delay-4 { transition-delay: 0.46s; }
+    .reveal-delay-5 { transition-delay: 0.58s; }
+    .reveal-delay-6 { transition-delay: 0.7s; }
+
+    /* ─── KEYFRAMES ─── */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.15); }
+    }
+
+    /* ─── MOBILE ─── */
+    @media (max-width: 900px) {
+      nav { padding: 22px 28px; }
+      .nav-links, .nav-cta { display: none; }
+      .section-inner { padding: 0 28px; }
+      .exp-grid { grid-template-columns: 1fr; gap: 48px; }
+      .exp-visual { height: 280px; }
+      .services-grid { grid-template-columns: 1fr; gap: 2px; }
+      .testimonials-grid { grid-template-columns: 1fr; gap: 2px; }
+      .services-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+      footer { flex-direction: column; gap: 20px; text-align: center; }
+      .footer-address { text-align: center; }
+      .badge { display: none; }
+      .cta-info { flex-wrap: wrap; gap: 28px; }
+      .cta-divider { display: none; }
+      .cta-buttons { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CURSOR -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <div class="nav-logo">Barber Spirit</div>
+    <ul class="nav-links">
+      <li><a href="#experience">L'Expérience</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#testimonials">Avis</a></li>
+    </ul>
+    <a href="tel:0749545171" class="nav-cta">Appeler</a>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="badge">
+      <span class="badge-star">★</span>
+      4,9 / 5 &nbsp;·&nbsp; 361 avis Google
+    </div>
+    <p class="hero-eyebrow">
+      <span class="hero-line"></span>
+      Alfortville, Île-de-France
+      <span class="hero-line"></span>
+    </p>
+    <h1 class="hero-title">Barber<br><span>Spirit</span></h1>
+    <p class="hero-subtitle">L'art de la coupe — Savoir-faire & précision</p>
+    <div class="hero-divider"></div>
+    <a href="#cta" class="hero-cta">Réserver maintenant</a>
+    <div class="scroll-hint">
+      <span>Découvrir</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience">
+    <div class="section-inner">
+      <div class="exp-grid">
+        <div class="exp-text reveal">
+          <p class="section-label">Notre univers</p>
+          <h2 class="section-title">Une coupe.<br>Un savoir-faire.</h2>
+          <p>Chez Barber Spirit, chaque visite est une expérience. Dès que vous franchissez la porte, vous êtes accueillis dans un espace pensé pour votre confort — marbre blanc, lumières douces, ambiance feutrée.</p>
+          <p>Nos barbiers prennent le temps d'écouter, de comprendre, et de sublimer votre style. Pas de précipitation. Juste de l'excellence, geste après geste.</p>
+          <div class="exp-stats">
+            <div class="stat">
+              <div class="stat-num">4,9</div>
+              <div class="stat-label">Note Google</div>
+            </div>
+            <div class="stat">
+              <div class="stat-num">361</div>
+              <div class="stat-label">Avis clients</div>
+            </div>
+            <div class="stat">
+              <div class="stat-num">100%</div>
+              <div class="stat-label">Satisfaction</div>
+            </div>
+          </div>
+        </div>
+        <div class="exp-visual reveal reveal-delay-2">
+          <div class="exp-visual-inner">
+            <div class="exp-visual-text">
+              <div class="big-num">IV</div>
+              <div class="small-label">Années d'excellence</div>
+            </div>
+          </div>
+          <div class="exp-frame"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="section-inner">
+      <div class="services-header">
+        <div class="reveal">
+          <p class="section-label">Nos prestations</p>
+          <h2 class="section-title">Ce que nous<br>faisons pour vous</h2>
+        </div>
+        <a href="#cta" class="nav-cta reveal reveal-delay-2" style="white-space:nowrap">Réserver →</a>
+      </div>
+    </div>
+    <div style="max-width:1200px;margin:0 auto;padding:0 60px;">
+      <div class="services-grid">
+        <div class="service-card reveal reveal-delay-1">
+          <div class="service-icon">✂</div>
+          <div class="service-name">Coupe Homme</div>
+          <p class="service-desc">Une coupe taillée sur mesure selon la forme de votre visage et votre style de vie.</p>
+          <div class="service-price">À partir de <span>20 €</span></div>
+        </div>
+        <div class="service-card reveal reveal-delay-2">
+          <div class="service-icon">⬡</div>
+          <div class="service-name">Dégradé</div>
+          <p class="service-desc">Un fondu précis, progressif, pour un rendu net et contemporain qui dure.</p>
+          <div class="service-price">À partir de <span>22 €</span></div>
+        </div>
+        <div class="service-card reveal reveal-delay-3">
+          <div class="service-icon">◈</div>
+          <div class="service-name">Taille de Barbe</div>
+          <p class="service-desc">Sculpture et définition de votre barbe pour un style affirmé et soigné.</p>
+          <div class="service-price">À partir de <span>15 €</span></div>
+        </div>
+        <div class="service-card reveal reveal-delay-4">
+          <div class="service-icon">◎</div>
+          <div class="service-name">Rasage Traditionnel</div>
+          <p class="service-desc">L'expérience du rasage au coupe-chou, serviette chaude et baume après-rasage.</p>
+          <div class="service-price">À partir de <span>25 €</span></div>
+        </div>
+        <div class="service-card reveal reveal-delay-5">
+          <div class="service-icon">◇</div>
+          <div class="service-name">Coupe + Barbe</div>
+          <p class="service-desc">La formule complète pour un look cohérent de la tête aux épaules.</p>
+          <div class="service-price">À partir de <span>35 €</span></div>
+        </div>
+        <div class="service-card reveal reveal-delay-6">
+          <div class="service-icon">✦</div>
+          <div class="service-name">Soin & Finition</div>
+          <p class="service-desc">Produits premium, soins du cuir chevelu et coiffage professionnel.</p>
+          <div class="service-price">À partir de <span>10 €</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section id="testimonials">
+    <div class="section-inner">
+      <div class="testimonials-header reveal">
+        <span class="section-label">Ils l'ont vécu</span>
+        <h2 class="section-title">Ce que disent<br>nos clients</h2>
+      </div>
+    </div>
+    <div style="max-width:1200px;margin:0 auto;padding:0 60px;position:relative;">
+      <div class="quote-bg">"</div>
+      <div class="testimonials-grid">
+        <div class="testimonial-card reveal reveal-delay-1">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">Je suis allée aujourd'hui pour la première fois et franchement c'était super ! L'accueil est vraiment au top, on se sent à l'aise dès qu'on arrive. Un vrai moment de bien-être.</p>
+          <div class="testimonial-footer">
+            <div class="testimonial-avatar">E</div>
+            <div>
+              <div class="testimonial-name">Emily Souza</div>
+              <div class="testimonial-date">Visité en Février</div>
+            </div>
+            <div class="google-badge">Google</div>
+          </div>
+        </div>
+        <div class="testimonial-card reveal reveal-delay-2">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">Très belle expérience. Un accueil chaleureux, un salon propre et une ambiance vraiment sympa. Le résultat est impeccable, je reviendrai sans hésiter.</p>
+          <div class="testimonial-footer">
+            <div class="testimonial-avatar">M</div>
+            <div>
+              <div class="testimonial-name">Maxime Fraioli</div>
+              <div class="testimonial-date">Visité en Janvier</div>
+            </div>
+            <div class="google-badge">Google</div>
+          </div>
+        </div>
+        <div class="testimonial-card reveal reveal-delay-3">
+          <div class="stars">★★★★★</div>
+          <p class="testimonial-text">Excellent barber ! Je suis vraiment satisfait de ma coupe. Le barber a pris le temps d'écouter ce que je voulais et le résultat dépasse mes attentes.</p>
+          <div class="testimonial-footer">
+            <div class="testimonial-avatar">I</div>
+            <div>
+              <div class="testimonial-name">Ilhan</div>
+              <div class="testimonial-date">Décembre 2025</div>
+            </div>
+            <div class="google-badge">Google</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="cta">
+    <div class="section-inner">
+      <span class="section-label cta-label reveal">Prendre rendez-vous</span>
+      <h2 class="cta-title reveal reveal-delay-1">
+        Prêt pour votre<br>
+        <em>prochaine coupe ?</em>
+      </h2>
+      <div class="cta-buttons reveal reveal-delay-2">
+        <a href="https://www.planity.com" target="_blank" class="btn-primary">Réserver en ligne</a>
+        <a href="tel:0749545171" class="btn-secondary">
+          <span>☎</span> 07 49 54 51 71
+        </a>
+      </div>
+      <div class="cta-info reveal reveal-delay-3">
+        <div class="cta-info-item">
+          <span class="cta-info-label">Adresse</span>
+          <span class="cta-info-value">37 Rue Parmentier, Alfortville</span>
+        </div>
+        <div class="cta-divider"></div>
+        <div class="cta-info-item">
+          <span class="cta-info-label">Ouverture</span>
+          <span class="cta-info-value">Sam. dès 10h00</span>
+        </div>
+        <div class="cta-divider"></div>
+        <div class="cta-info-item">
+          <span class="cta-info-label">Réservation</span>
+          <span class="cta-info-value">Via Planity.com</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Barber Spirit</div>
+    <div class="footer-copy">© 2025 Barber Spirit — Tous droits réservés</div>
+    <div class="footer-address">
+      37 Rue Parmentier, 94140 Alfortville<br>
+      07 49 54 51 71
+    </div>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animateCursor() {
+      cursor.style.left = mx + 'px';
+      cursor.style.top = my + 'px';
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top = ry + 'px';
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.width = '18px';
+        cursor.style.height = '18px';
+        ring.style.width = '54px';
+        ring.style.height = '54px';
+        ring.style.opacity = '0.25';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.width = '10px';
+        cursor.style.height = '10px';
+        ring.style.width = '36px';
+        ring.style.height = '36px';
+        ring.style.opacity = '0.5';
+      });
+    });
+
+    // Navbar scroll
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(r => observer.observe(r));
+  </script>
+</body>
+</html>
